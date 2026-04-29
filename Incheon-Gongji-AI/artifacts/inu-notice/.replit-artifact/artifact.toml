@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "INU 공지사항"
+version = "1.0.0"
+id = "artifacts/inu-notice"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21621
+
+[services.development]
+run = "pnpm --filter @workspace/inu-notice run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/inu-notice", "run", "build" ]
+publicDir = "artifacts/inu-notice/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21621"
+BASE_PATH = "/"

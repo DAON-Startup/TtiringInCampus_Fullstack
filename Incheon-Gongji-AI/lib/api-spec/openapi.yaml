@@ -1,0 +1,706 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: INU Notice App API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: notices
+    description: INU notice operations
+  - name: chat
+    description: AI chat operations
+  - name: todos
+    description: Todo list operations
+  - name: triggers
+    description: Notification trigger operations
+  - name: bookmarks
+    description: Bookmark operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /notices:
+    get:
+      operationId: listNotices
+      tags: [notices]
+      summary: List notices
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: page
+          schema:
+            type: integer
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          required: false
+      responses:
+        "200":
+          description: List of notices
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoticeListResponse"
+
+  /notices/{id}:
+    get:
+      operationId: getNotice
+      tags: [notices]
+      summary: Get notice detail
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Notice detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notice"
+        "404":
+          description: Not found
+
+  /notices/stats:
+    get:
+      operationId: getNoticeStats
+      tags: [notices]
+      summary: Get notice statistics by category
+      responses:
+        "200":
+          description: Notice stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoticeStats"
+
+  /notices/recent:
+    get:
+      operationId: getRecentNotices
+      tags: [notices]
+      summary: Get recent notices
+      responses:
+        "200":
+          description: Recent notices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notice"
+
+  /chat/sessions:
+    get:
+      operationId: listChatSessions
+      tags: [chat]
+      summary: List all chat sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatSession"
+    post:
+      operationId: createChatSession
+      tags: [chat]
+      summary: Create new chat session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChatSessionBody"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatSession"
+
+  /chat/sessions/{sessionId}:
+    get:
+      operationId: getChatSession
+      tags: [chat]
+      summary: Get a chat session with messages
+      parameters:
+        - in: path
+          name: sessionId
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Chat session with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatSessionWithMessages"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteChatSession
+      tags: [chat]
+      summary: Delete a chat session
+      parameters:
+        - in: path
+          name: sessionId
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /chat/sessions/{sessionId}/messages:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a message to AI agent
+      parameters:
+        - in: path
+          name: sessionId
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /todos:
+    get:
+      operationId: listTodos
+      tags: [todos]
+      summary: List all todos
+      responses:
+        "200":
+          description: List of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Todo"
+    post:
+      operationId: createTodo
+      tags: [todos]
+      summary: Create a todo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTodoBody"
+      responses:
+        "201":
+          description: Created todo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+
+  /todos/{id}:
+    patch:
+      operationId: updateTodo
+      tags: [todos]
+      summary: Update a todo
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTodoBody"
+      responses:
+        "200":
+          description: Updated todo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTodo
+      tags: [todos]
+      summary: Delete a todo
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /triggers:
+    get:
+      operationId: listTriggers
+      tags: [triggers]
+      summary: List all notification triggers
+      responses:
+        "200":
+          description: List of triggers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trigger"
+    post:
+      operationId: createTrigger
+      tags: [triggers]
+      summary: Create a notification trigger
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTriggerBody"
+      responses:
+        "201":
+          description: Created trigger
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trigger"
+
+  /triggers/{id}:
+    patch:
+      operationId: updateTrigger
+      tags: [triggers]
+      summary: Toggle or update a trigger
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTriggerBody"
+      responses:
+        "200":
+          description: Updated trigger
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trigger"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTrigger
+      tags: [triggers]
+      summary: Delete a trigger
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /bookmarks:
+    get:
+      operationId: listBookmarks
+      tags: [bookmarks]
+      summary: List bookmarked notices
+      responses:
+        "200":
+          description: List of bookmarks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bookmark"
+    post:
+      operationId: createBookmark
+      tags: [bookmarks]
+      summary: Bookmark a notice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookmarkBody"
+      responses:
+        "201":
+          description: Created bookmark
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bookmark"
+
+  /bookmarks/{noticeId}:
+    delete:
+      operationId: deleteBookmark
+      tags: [bookmarks]
+      summary: Remove a bookmark
+      parameters:
+        - in: path
+          name: noticeId
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Notice:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        author:
+          type: string
+        viewCount:
+          type: integer
+        isImportant:
+          type: boolean
+        attachmentCount:
+          type: integer
+        postedAt:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - content
+        - category
+        - author
+        - viewCount
+        - isImportant
+        - attachmentCount
+        - postedAt
+        - createdAt
+
+    NoticeListResponse:
+      type: object
+      properties:
+        notices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notice"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - notices
+        - total
+        - page
+        - limit
+
+    NoticeStats:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        totalNotices:
+          type: integer
+        recentCount:
+          type: integer
+      required:
+        - categories
+        - totalNotices
+        - recentCount
+
+    CategoryStat:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+        label:
+          type: string
+      required:
+        - category
+        - count
+        - label
+
+    ChatSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        messageCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - messageCount
+        - createdAt
+        - updatedAt
+
+    ChatSessionWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - messages
+        - createdAt
+        - updatedAt
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        relatedNoticeIds:
+          type: array
+          items:
+            type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - sessionId
+        - role
+        - content
+        - relatedNoticeIds
+        - createdAt
+
+    CreateChatSessionBody:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    SendMessageBody:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+        dueDate:
+          type: ["string", "null"]
+        sourceNoticeId:
+          type: ["integer", "null"]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - completed
+        - priority
+        - createdAt
+
+    CreateTodoBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        dueDate:
+          type: ["string", "null"]
+        sourceNoticeId:
+          type: ["integer", "null"]
+        priority:
+          type: string
+          enum: [low, medium, high]
+      required:
+        - title
+        - priority
+
+    UpdateTodoBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+        dueDate:
+          type: ["string", "null"]
+        priority:
+          type: string
+          enum: [low, medium, high]
+
+    Trigger:
+      type: object
+      properties:
+        id:
+          type: integer
+        keyword:
+          type: string
+        category:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        matchCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - keyword
+        - isActive
+        - matchCount
+        - createdAt
+
+    CreateTriggerBody:
+      type: object
+      properties:
+        keyword:
+          type: string
+        category:
+          type: ["string", "null"]
+      required:
+        - keyword
+
+    UpdateTriggerBody:
+      type: object
+      properties:
+        keyword:
+          type: string
+        category:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    Bookmark:
+      type: object
+      properties:
+        id:
+          type: integer
+        noticeId:
+          type: integer
+        notice:
+          $ref: "#/components/schemas/Notice"
+        createdAt:
+          type: string
+      required:
+        - id
+        - noticeId
+        - notice
+        - createdAt
+
+    CreateBookmarkBody:
+      type: object
+      properties:
+        noticeId:
+          type: integer
+      required:
+        - noticeId
